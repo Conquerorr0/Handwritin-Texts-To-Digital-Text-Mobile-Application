@@ -11,7 +11,7 @@ import '../domain/ocr_repository.dart';
 
 /// API anahtarı tek noktadan yönetilir.
 /// Uyarı: Güvenlik riski — sadece örnek amaçlıdır.
-const apiKey = 'AIzaSyBCrraemmCXobAcZYeKQIJQyup5B0B-bGw';
+const apiKey = 'your_api_key';
 
 class VisionService implements OcrRepository {
   static const String _endpoint =
