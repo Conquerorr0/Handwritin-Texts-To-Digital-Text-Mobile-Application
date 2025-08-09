@@ -42,7 +42,15 @@ class _OcrPageState extends State<OcrPage> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('El Yazısı → Metin (Vision OCR)'),
+        title: const Text('El Yazısı → Metin'),
+        backgroundColor: theme.colorScheme.primary,
+        foregroundColor: theme.colorScheme.onPrimary,
+        bottom: c.loading
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(2),
+                child: LinearProgressIndicator(minHeight: 2),
+              )
+            : null,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -50,8 +58,9 @@ class _OcrPageState extends State<OcrPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Görsel seçin/çekin ve “Metni Çıkar”a basın. Sonucu kopyalayın, paylaşın ya da .txt olarak kaydedin.',
-              style: theme.textTheme.bodySmall,
+              'Bir görsel seçin veya çekin, metni otomatik olarak dijital formata dönüştürün.',
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: const Color(0xFF333333)),
             ),
             const SizedBox(height: 12),
             Row(
@@ -59,6 +68,13 @@ class _OcrPageState extends State<OcrPage> {
                 Expanded(
                   child: FilledButton.icon(
                     onPressed: () => c.pick(ImageSource.camera),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: theme.colorScheme.primary,
+                      foregroundColor: theme.colorScheme.onPrimary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                     icon: const Icon(Icons.photo_camera),
                     label: const Text('Kamera'),
                   ),
@@ -67,6 +83,15 @@ class _OcrPageState extends State<OcrPage> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => c.pick(ImageSource.gallery),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: theme.colorScheme.primary,
+                      side: BorderSide(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                     icon: const Icon(Icons.photo_library),
                     label: const Text('Galeri'),
                   ),
@@ -75,15 +100,36 @@ class _OcrPageState extends State<OcrPage> {
             ),
             const SizedBox(height: 12),
             _ImagePreview(file: c.image),
+            if (c.image != null) ...[
+              const SizedBox(height: 6),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Seçili görsel',
+                  style: theme.textTheme.labelSmall
+                      ?.copyWith(color: const Color(0xFF333333)),
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: (c.image != null && !c.loading) ? c.runOcr : null,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                backgroundColor: theme.colorScheme.primary,
+                foregroundColor: theme.colorScheme.onPrimary,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+              ),
               icon: const Icon(Icons.text_snippet_outlined),
               label: const Text('Metni Çıkar'),
             ),
             const SizedBox(height: 12),
-            Text('Kalan istek: ${c.remainingQuota}',
-                style: theme.textTheme.labelMedium),
+            Text(
+              'Kalan istek: ${c.remainingQuota}',
+              style: theme.textTheme.labelMedium
+                  ?.copyWith(color: theme.colorScheme.primary),
+            ),
             const SizedBox(height: 8),
             Expanded(
               child: ResultPanel(
@@ -92,7 +138,7 @@ class _OcrPageState extends State<OcrPage> {
                 error: c.error,
                 onCopy: () async {
                   await c.copyResult();
-                  if (!mounted) return;
+                  if (!context.mounted) return;
                   showSnack(context, 'Metin panoya kopyalandı');
                 },
                 onShare: () async {
@@ -100,7 +146,7 @@ class _OcrPageState extends State<OcrPage> {
                 },
                 onSave: () async {
                   final path = await c.saveResultAsTxt();
-                  if (!mounted) return;
+                  if (!context.mounted) return;
                   if (path != null) {
                     showSnack(
                       context,
