@@ -9,6 +9,12 @@ Kamera/galeriden alınan görsellerdeki el yazısı ve baskı metinlerini Google
 ```
 flutter pub get
 ```
+3) Uygulama ikonu ayarlama (opsiyonel fakat önerilir):
+```
+mkdir -p assets/icons
+# app_icon.png dosyanızı assets/icons/app_icon.png olarak kopyalayın
+flutter pub run flutter_launcher_icons:main
+```
 3) Çalıştır:
 ```
 flutter run

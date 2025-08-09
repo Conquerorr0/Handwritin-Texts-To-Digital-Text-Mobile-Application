@@ -52,7 +52,7 @@ class _OcrPageState extends State<OcrPage> {
               )
             : null,
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -131,34 +131,32 @@ class _OcrPageState extends State<OcrPage> {
                   ?.copyWith(color: theme.colorScheme.primary),
             ),
             const SizedBox(height: 8),
-            Expanded(
-              child: ResultPanel(
-                text: c.result,
-                loading: c.loading,
-                error: c.error,
-                onCopy: () async {
-                  await c.copyResult();
-                  if (!context.mounted) return;
-                  showSnack(context, 'Metin panoya kopyalandı');
-                },
-                onShare: () async {
-                  await c.shareResult();
-                },
-                onSave: () async {
-                  final path = await c.saveResultAsTxt();
-                  if (!context.mounted) return;
-                  if (path != null) {
-                    showSnack(
-                      context,
-                      'Metin .txt olarak kaydedildi',
-                      actionLabel: 'Notlara Gönder',
-                      onAction: () async => c.shareResult(),
-                    );
-                  } else {
-                    showSnack(context, 'Kaydetme başarısız');
-                  }
-                },
-              ),
+            ResultPanel(
+              text: c.result,
+              loading: c.loading,
+              error: c.error,
+              onCopy: () async {
+                await c.copyResult();
+                if (!context.mounted) return;
+                showSnack(context, 'Metin panoya kopyalandı');
+              },
+              onShare: () async {
+                await c.shareResult();
+              },
+              onSave: () async {
+                final path = await c.saveResultAsTxt();
+                if (!context.mounted) return;
+                if (path != null) {
+                  showSnack(
+                    context,
+                    'Metin .txt olarak kaydedildi',
+                    actionLabel: 'Notlara Gönder',
+                    onAction: () async => c.shareResult(),
+                  );
+                } else {
+                  showSnack(context, 'Kaydetme başarısız');
+                }
+              },
             ),
           ],
         ),
