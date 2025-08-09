@@ -1,0 +1,49 @@
+workflows:
+  ios_ipa:
+    name: iOS IPA (Vision OCR)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      vars:
+        IOS_BUNDLE_ID: com.example.visionocr
+        IOS_APP_NAME: Vision OCR
+    scripts:
+      - name: Flutter clean & pub get
+        script: |
+          set -e
+          flutter clean
+          flutter pub get
+      - name: Install CocoaPods
+        script: |
+          set -e
+          cd ios
+          pod repo update
+          pod install
+          cd ..
+      - name: Set iOS bundle id and display name
+        script: |
+          set -e
+          BUNDLE_ID=${IOS_BUNDLE_ID}
+          APP_NAME="${IOS_APP_NAME}"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $APP_NAME" "ios/Runner/Info.plist" || true
+          sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = [^;]*/PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID/g" ios/Runner.xcodeproj/project.pbxproj || true
+      - name: Build IPA (release)
+        script: |
+          set -e
+          # Automatic code signing must be enabled in Codemagic UI with App Store Connect API Key
+          flutter build ipa --release
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - build/ios/archive/*.xcarchive
+      - build/ios/ipa/*.dSYM.zip
+    publishing:
+      email:
+        recipients:
+          - change-me@example.com
+        notify:
+          success: true
+          failure: true
+
